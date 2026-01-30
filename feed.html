@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feed - Social App</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'social/css/style.css' %}">
+</head>
+<body>
+
+<div style="text-align: right; padding: 15px; background: #6495ED;">
+    <a href="{% url 'profile' user.username %}" style="color: white; font-weight: bold; margin-right: 15px; text-decoration: none;">👤 My Profile</a>
+    <a href="{% url 'logout' %}" style="color: white; font-weight: bold; text-decoration: none;">Logout 🚪</a>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
+    <h2>Create Post</h2>
+    <form method="POST" enctype="multipart/form-data"> 
+        {% csrf_token %}
+        <textarea name="content" placeholder="What's on your mind?" style="width: 100%; height: 80px; padding: 10px; border-radius: 5px;"></textarea>
+        
+        <div style="margin: 15px 0;">
+            <label for="post_image" style="font-weight: bold; color: #555;">📸 Add a photo:</label><br>
+            <input type="file" id="post_image" name="post_image" accept="image/*" style="margin-top: 5px;">
+        </div>
+
+        <button type="submit" style="background: #6495ED; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Post to Feed</button>
+    </form>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 20px auto; padding: 15px; background: #f9f9f9; border-radius: 10px;">
+    <h3>Who to Follow</h3>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        {% for user_item in all_users %}
+            {% if user_item != user %}
+                <a href="{% url 'profile' user_item.username %}" style="background: #eef2f3; padding: 8px 12px; border-radius: 20px; text-decoration: none; color: #6495ED; border: 1px solid #6495ED;">
+                    + @{{ user_item.username }}
+                </a>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+<div class="feed" style="max-width: 600px; margin: 0 auto;">
+{% for post in posts %}
+    <div class="post" style="border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: white;">
+        <h4>
+            <a href="{% url 'profile' post.user.username %}" style="text-decoration: none; color: #6495ED; font-size: 1.1em;">
+                @{{ post.user.username }}
+            </a>
+        </h4>
+        <p style="font-size: 1.05em; line-height: 1.5;">{{ post.content }}</p>
+        
+        {% if post.image %}
+            <div style="margin: 15px 0; text-align: center;">
+                <img src="{{ post.image.url }}" alt="Post image" style="max-width: 100%; border-radius: 12px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+            </div>
+        {% endif %}
+        
+        <div class="actions" style="padding-top: 10px; border-top: 1px solid #f0f0f0;">
+            <a href="{% url 'like_post' post.id %}" style="text-decoration: none; color: #e91e63; font-weight: bold; margin-right: 20px;">
+                ❤️ {{ post.likes.count }} Likes
+            </a>
+            <span style="color: #555;">💬 {{ post.comments.count }} Comments</span>
+        </div>
+
+        <form method="POST" action="{% url 'add_comment' post.id %}" style="margin-top: 15px; display: flex; gap: 5px;">
+            {% csrf_token %}
+            <input type="text" name="comment_content" placeholder="Write a comment..." style="flex-grow: 1; padding: 8px; border: 1px solid #ddd; border-radius: 5px;">
+            <button type="submit" style="background: #6495ED; color: white; border: none; padding: 5px 15px; border-radius: 5px;">Send</button>
+        </form>
+    </div>
+{% endfor %}
+</div>
+
+</body>
+</html>
